@@ -5,7 +5,7 @@ for (const [width, height] of [
   [390, 844],
   [430, 932],
 ]) {
-  test(`Monochrome Alpine visual states ${width}`, async ({
+  test(`Approved blue alpine visual states ${width}`, async ({
     page,
     context,
   }) => {
@@ -74,14 +74,25 @@ for (const [width, height] of [
       });
     };
     await shot("splash", false);
-    await expect(
-      page.getByRole("heading", { name: /Привет, Тестовый/ }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Привет!/ })).toBeVisible();
     await expect(page.locator(".splash")).toHaveCount(0);
     await page.unroute("**/api/me");
     await shot("home");
     await shot("empty");
     const nav = async (name: string) => {
+      if (name === "Катание") {
+        await page
+          .getByRole("navigation")
+          .getByRole("button", { name: "Главная", exact: true })
+          .click();
+        await page
+          .getByRole("button", {
+            name: /^(Начать запись|Продолжить запись)$/,
+            exact: true,
+          })
+          .click();
+        return;
+      }
       await page
         .getByRole("navigation")
         .getByRole("button", { name, exact: true })
@@ -114,31 +125,35 @@ for (const [width, height] of [
       .boundingBox();
     expect(controls!.y).toBeGreaterThan(0);
     expect(controls!.y + controls!.height).toBeLessThan(height - 60);
-    const navBox = await page.getByRole("navigation").boundingBox();
-    expect(navBox!.y + navBox!.height).toBeLessThanOrEqual(height + 1);
+    await expect(page.getByRole("navigation")).toHaveCount(0);
     await shot("ride-active", false);
     await page.getByRole("button", { name: "Приостановить" }).click();
     await shot("ride-paused", false);
-    await nav("Карта");
+    await page
+      .getByRole("button", { name: "Карта записи", exact: true })
+      .click();
     await shot("map", false);
     await nav("Катание");
+    await page
+      .getByText("Параметры, импорт GPX и демо", { exact: true })
+      .click();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Сбросить запись" }).click();
     await page.getByRole("button", { name: /Утренний вельвет/ }).click();
     await expect(page.getByText("ДЕМО · СИНТЕТИЧЕСКИЙ ТРЕК")).toBeVisible();
     await shot("route-details");
     await nav("Прогресс");
-    await page
-      .getByRole("button", { name: "Демонстрация", exact: true })
-      .click();
-    await page.getByRole("button", { name: "Всё время", exact: true }).click();
+    await expect(
+      page.getByText("Пока нет данных", { exact: true }),
+    ).toBeVisible();
     await shot("progress");
-    await page
-      .getByRole("button", { name: "История катаний", exact: true })
-      .click();
+    await nav("Записи");
+    await page.getByRole("checkbox", { name: /Демонстрация/ }).check();
+    await expect(page.locator(".session-row").first()).toBeVisible();
     await shot("history");
     await nav("Профиль");
     await shot("profile");
+    await page.getByRole("button", { name: "Настройки", exact: true }).click();
     await page
       .getByLabel("Никнейм", { exact: true })
       .fill("Очень длинное тестовое имя райдера");
@@ -209,12 +224,13 @@ test("393px Telegram safe areas update without clipping input or navigation", as
     .getByRole("navigation")
     .getByRole("button", { name: "Профиль", exact: true })
     .click();
+  await page.getByRole("button", { name: "Настройки", exact: true }).click();
   await page.getByLabel("Никнейм", { exact: true }).focus();
   expect(
     await page
       .locator(".shell")
       .evaluate((el) => parseFloat(getComputedStyle(el).paddingTop)),
-  ).toBeGreaterThanOrEqual(52);
+  ).toBeGreaterThanOrEqual(46);
   await page.evaluate(() => {
     (window as any).Telegram.WebApp.safeAreaInset.bottom = 47;
     (window as any)._safeEvents.safeAreaChanged();

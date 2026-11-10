@@ -47,13 +47,10 @@ test("SYNTHETIC GPS on real Dombay map: persisted off-piste statistics and touch
   await page.goto("/");
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Прогресс", exact: true })
+    .getByRole("button", { name: "Записи", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "История катаний", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Всё время", exact: true }).click();
   await page.getByRole("button", { name: /СИНТЕТИЧЕСКИЙ GPS/ }).click();
+  await page.getByText("Спуски и подробная аналитика", { exact: true }).click();
   await expect(
     page.getByRole("region", { name: "Трассы и фрирайд" }),
   ).toContainText("Вероятный фрирайд");

@@ -92,13 +92,19 @@ for (const [width, height] of [
     // These regressions inspect individual OSM source objects; the new default
     // named mode has its own route-group interaction tests.
     await page.getByRole("button", { name: "Слои", exact: true }).click();
-    await page.getByLabel("Режим карты").selectOption("osm");
+    await page.getByLabel("Режим карты", { exact: true }).selectOption("osm");
     await page.getByRole("button", { name: "Готово", exact: true }).click();
     await expect(page.locator("canvas")).not.toHaveCount(0);
     await page.waitForTimeout(350);
     const box = await page.locator(".map-wrap").boundingBox();
-    expect(box!.height / height).toBeGreaterThan(0.7);
-    expect(box!.y).toBeLessThan(85);
+    expect(box!.height / height).toBeGreaterThan(0.62);
+    expect(box!.y).toBeLessThan(155);
+    await expect(
+      page.getByRole("heading", { name: "Карта", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("group", { name: "Быстрый режим карты", exact: true }),
+    ).toBeVisible();
     expect(box!.y + box!.height).toBeLessThan(height - 65);
     expect(
       await page.evaluate(
@@ -261,7 +267,7 @@ for (const [width, height] of [
     await expect(page.getByRole("dialog")).toHaveCount(0);
     if (width === 390 && bundle.areas?.length) {
       await page.getByRole("button", { name: "Слои", exact: true }).click();
-      await page.getByLabel("Режим карты").selectOption("osm");
+      await page.getByLabel("Режим карты", { exact: true }).selectOption("osm");
       await page.getByRole("button", { name: "Готово", exact: true }).click();
       await page.getByRole("button", { name: "Поиск и выбор курорта" }).click();
       await page.getByLabel("Курорт или трасса").fill("Домбайская поляна");

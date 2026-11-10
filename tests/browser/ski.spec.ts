@@ -219,8 +219,10 @@ test("IndexedDB restores a legacy draft and later points survive a reload withou
   );
   await page.goto("/");
   await page
-    .getByRole("navigation")
-    .getByRole("button", { name: "Катание", exact: true })
+    .getByRole("button", {
+      name: /^(Начать запись|Продолжить запись)$/,
+      exact: true,
+    })
     .click();
   await expect(
     page.getByRole("button", { name: "Возобновить GPS" }),
@@ -239,8 +241,10 @@ test("IndexedDB restores a legacy draft and later points survive a reload withou
   await page.evaluate(() => localStorage.removeItem("slopemate:draft:1"));
   await page.reload();
   await page
-    .getByRole("navigation")
-    .getByRole("button", { name: "Катание", exact: true })
+    .getByRole("button", {
+      name: /^(Начать запись|Продолжить запись)$/,
+      exact: true,
+    })
     .click();
   await expect(
     page.getByRole("button", { name: "Возобновить GPS" }),
@@ -293,8 +297,10 @@ test("synthetic lift ride shows remaining polyline distance and experimental ETA
   });
   await page.goto("/");
   await page
-    .getByRole("navigation")
-    .getByRole("button", { name: "Катание", exact: true })
+    .getByRole("button", {
+      name: /^(Начать запись|Продолжить запись)$/,
+      exact: true,
+    })
     .click();
   await page.getByRole("button", { name: "Начать GPS-запись" }).click();
   await page.evaluate(() => {
@@ -313,6 +319,7 @@ test("synthetic lift ride shows remaining polyline distance and experimental ETA
         },
       });
   });
+  await page.getByText("Параметры, импорт GPX и демо", { exact: true }).click();
   await expect(page.locator(".lift-card")).toContainText("Подъём подтверждён");
   await expect(page.locator(".lift-card")).toContainText(
     "экспериментальный прогноз",

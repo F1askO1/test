@@ -1,3 +1,4 @@
+import { ActivityThumb } from "./ActivityThumb";
 import { localDay } from "../metrics";
 import React, { useState, useEffect } from "react";
 import {
@@ -10,6 +11,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import {
+  api,
   km,
   speed,
   duration,
@@ -152,10 +154,31 @@ export function SessionRow({
   s: Session;
   onClick: () => void;
 }) {
+  const [thumbnail, setThumbnail] = useState(s.analysis.points ?? []);
+  const row = React.useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (s.analysis.points?.length || !row.current) return;
+    let live = true;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        observer.disconnect();
+        api<Session>(`/sessions/${s.id}`)
+          .then((detail) => {
+            if (live) setThumbnail(detail.analysis.points);
+          })
+          .catch(() => {});
+      }
+    });
+    observer.observe(row.current);
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [s.id, s.analysis.points]);
   return (
-    <button className="session-row" onClick={onClick}>
+    <button ref={row} className="session-row" onClick={onClick}>
       <span className="row-icon">
-        <Mountain size={22} />
+        <ActivityThumb points={thumbnail} />
       </span>
       <span className="row-main">
         <strong>
@@ -163,11 +186,21 @@ export function SessionRow({
           {s.source === "demo" && <em className="badge">ДЕМО</em>}
         </strong>
         <small>
-          {date(s.started_at)} · {duration(s.analysis.movingSeconds)}
+          {date(s.started_at)} ·{" "}
+          {new Date(s.started_at).toLocaleTimeString("ru", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+          –
+          {new Date(
+            s.analysis.points?.at(-1)?.t ??
+              s.started_at + s.analysis.duration * 1000,
+          ).toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" })}
         </small>
         <small>
-          {speed(s.analysis.maxSpeed)} км/ч макс. · {s.analysis.runs.length}{" "}
-          спусков
+          {km(s.analysis.distance)} км ·{" "}
+          {s.analysis.drop == null ? "—" : Math.round(s.analysis.drop)} м ·{" "}
+          {s.analysis.runs.length} спусков
         </small>
       </span>
       <span className="row-distance">

@@ -223,6 +223,12 @@ export default function TrackMap({
     observer.observe(ref.current);
     return () => {
       observer.disconnect();
+      // Remove paths while their Canvas renderers still have a live context.
+      // Leaflet can otherwise queue a redraw from a path after its renderer
+      // has already been removed during map teardown.
+      m.stop();
+      features.current?.clearLayers();
+      track.current?.clearLayers();
       m.remove();
       map.current = null;
     };
@@ -837,6 +843,37 @@ export default function TrackMap({
       }
       data-geometry-mode={rawGeometry ? "raw" : "normalized"}
     >
+      {large && (
+        <>
+          <h1 className="map-screen-title">Карта</h1>
+          <div
+            className="map-mode-tabs"
+            role="group"
+            aria-label="Быстрый режим карты"
+          >
+            <button
+              className={mapMode === "main" ? "active" : ""}
+              onClick={() => setMapMode("main")}
+            >
+              Трассы
+            </button>
+            <button
+              className={mapMode === "osm" ? "active" : ""}
+              onClick={() => setMapMode("osm")}
+            >
+              OSM
+            </button>
+            {analysis?.terrain?.offPisteCount ? (
+              <button
+                onClick={() => setMyTrack(!myTrack)}
+                aria-pressed={myTrack}
+              >
+                Фрирайд
+              </button>
+            ) : null}
+          </div>
+        </>
+      )}
       {ski && (
         <div className="map-searchbar">
           <button
@@ -861,6 +898,21 @@ export default function TrackMap({
           >
             <Info size={21} />
           </button>
+        </div>
+      )}
+      {large && bundle && (
+        <div className="map-mini-summary">
+          <span>{confirmedRoutes.length} имён OSM</span>
+          <span>
+            {
+              bundle.lines.filter(
+                (l) => l.kind === "piste" && l.geometryRole === "centerline",
+              ).length
+            }{" "}
+            линейных частей
+          </span>
+          <span>{bundle.areas?.length ?? 0} площадей</span>
+          <span>{bundle.resort.lifts} подъёмников</span>
         </div>
       )}
       <div className="map-wrap">

@@ -1,0 +1,10 @@
+{
+  "width": 390,
+  "height": 844,
+  "geometry": "real prepared Dombay OSM",
+  "gps": "SYNTHETIC test fixture, not a user recording",
+  "database": ":memory:",
+  "terrain": "external tile requests explicitly aborted; no real relief claimed",
+  "background": "original AI-generated decorative alpine landscape, not Dombay",
+  "reference": "sole image provided in conversation"
+}

@@ -106,7 +106,7 @@ test("REAL Dombay: identical-camera base/main/detail/named/area; offline geometr
   await shot("main");
   const mainColor = Number(await map.getAttribute("data-colored-piste-paths"));
   await layer();
-  await page.getByLabel("Режим карты").selectOption("osm");
+  await page.getByLabel("Режим карты", { exact: true }).selectOption("osm");
   await close();
   await shot("detailed");
   if (offline) {
@@ -123,7 +123,7 @@ test("REAL Dombay: identical-camera base/main/detail/named/area; offline geometr
     await close();
     await shot("detailed-overlay-inspection");
     await layer();
-    await page.getByLabel("Режим карты").selectOption("main");
+    await page.getByLabel("Режим карты", { exact: true }).selectOption("main");
     await close();
     await shot("main-overlay-inspection");
     await layer();
@@ -131,7 +131,7 @@ test("REAL Dombay: identical-camera base/main/detail/named/area; offline geometr
     await close();
   }
   await layer();
-  await page.getByLabel("Режим карты").selectOption("main");
+  await page.getByLabel("Режим карты", { exact: true }).selectOption("main");
   await close();
   const geo = (
     x: number,
