@@ -1,6 +1,13 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 const headers = { Authorization: "Dev local" };
+const mapRoot = process.env.SLOPEMATE_TEST_MAPS || "map-data";
+const catalogFile = `${mapRoot}/catalog.json`;
+const realDombay =
+  fs.existsSync(catalogFile) &&
+  Boolean(
+    JSON.parse(fs.readFileSync(catalogFile, "utf8")).files?.["ru-dombay"],
+  );
 for (const [width, height] of [
   [375, 812],
   [390, 844],
@@ -10,6 +17,10 @@ for (const [width, height] of [
     page,
     context,
   }) => {
+    test.skip(
+      !realDombay,
+      "Requires the real prepared Dombay package in an isolated SLOPEMATE_TEST_MAPS directory; see docs/APPROVED_CONCEPT_RU.md",
+    );
     test.setTimeout(120000);
     await page.setViewportSize({ width, height });
     const errors: string[] = [];
